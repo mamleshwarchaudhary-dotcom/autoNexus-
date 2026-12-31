@@ -1,0 +1,6 @@
+{
+  "name": "autoNexus",
+  "description": "autoNexus — Every Drive Begins With The Right Connection. Complete automotive marketplace connecting car buyers with verified dealerships.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
