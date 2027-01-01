@@ -7,8 +7,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { z } from 'zod';
-import { and, asc, desc, eq, gte, ilike, lte, or, sql } from 'drizzle-orm';
-import { db } from './src/db/index.ts';
+import { connectDB } from "./src/db/index.ts";
 import {
   users,
   dealers,
@@ -22,15 +21,10 @@ import {
   promotions,
   payments,
   referrals,
-  notifications,
-  reviews,
-  aiConversations,
-  rtoLookupLogs,
-  complaints,
-  platformSettings,
   adminAuditLogs,
-  salesRecords,
-} from './src/db/schema.ts';
+  savedRecords,
+} from "./src/db/schema.ts";
+
 import { ensureSeeded } from './src/db/seed.ts';
 import { adminAuth } from './src/lib/firebase-admin.ts';
 import {
@@ -2397,7 +2391,7 @@ async function startServer() {
       }
     });
   }
-
+await connectDB();
   app.listen(port, '0.0.0.0', () => {
     console.log(`autoNexus server listening on http://0.0.0.0:${port}`);
   });
