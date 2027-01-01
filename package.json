@@ -14,19 +14,15 @@
   "dependencies": {
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
-    "@types/pg": "^8.23.1",
     "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.1.1",
     "dotenv": "^17.2.3",
-    "drizzle-kit": "^0.31.11",
-    "drizzle-orm": "^0.45.4",
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.6",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.7.0",
     "helmet": "^9.0.0",
     "lucide-react": "^0.546.0",
-    "pg": "^8.23.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "recharts": "^3.11.3",
@@ -34,6 +30,7 @@
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^2.0.0",
     "zod": "^4.6.7"
+    "mongoose": "^8.9.0",
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
