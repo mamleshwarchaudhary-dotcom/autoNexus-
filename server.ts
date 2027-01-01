@@ -7,7 +7,8 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { z } from 'zod';
-import { connectDB } from "./src/db/index.ts";
+import { and, asc, desc, eq, gte, ilike, lte, or, sql } from 'drizzle-orm';
+import { db } from './src/db/index.ts';
 import {
   users,
   dealers,
@@ -22,9 +23,14 @@ import {
   payments,
   referrals,
   adminAuditLogs,
-  savedRecords,
-} from "./src/db/schema.ts";
-
+  platformSettings,
+  notifications,
+  reviews,
+  complaints,
+  salesRecords,
+  rtoLookupLogs,
+  aiConversations,
+} from './src/db/schema.ts';
 import { ensureSeeded } from './src/db/seed.ts';
 import { adminAuth } from './src/lib/firebase-admin.ts';
 import {
@@ -49,53 +55,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-// Helper: string id ya Mongo _id dono se document match karne ke liye
-const byId = (id: string) =>
-  /^[a-f\d]{24}$/i.test(id) ? { $or: [{ id }, { _id: id }] } : { id };
-
-// 1. GET /api/vehicles?featured=true&limit=6&search=...
-const vehicleFilter: Record<string, any> = {};
-if (req.query.featured === "true") vehicleFilter.featured = true;
-if (req.query.status) vehicleFilter.status = String(req.query.status);
-if (req.query.dealerId) vehicleFilter.dealerId = String(req.query.dealerId);
-if (req.query.minPrice || req.query.maxPrice) {
-  vehicleFilter.price = {};
-  if (req.query.minPrice) vehicleFilter.price.$gte = Number(req.query.minPrice);
-  if (req.query.maxPrice) vehicleFilter.price.$lte = Number(req.query.maxPrice);
-}
-if (req.query.search) {
-  const rx = new RegExp(String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-  vehicleFilter.$or = [{ brand: rx }, { make: rx }, { model: rx }];
-}
-const limit = Math.min(Number(req.query.limit) || 20, 100);
-const vehicleRows = await vehicles.find(vehicleFilter).sort({ createdAt: -1 }).limit(limit).lean();
-
-// 2. GET /api/dealers?verifiedOnly=true
-const dealerFilter: Record<string, any> = {};
-if (req.query.verifiedOnly === "true") dealerFilter.verified = true;
-const dealerRows = await dealers.find(dealerFilter).sort({ createdAt: -1 }).lean();
-
-// 3. POST /api/auth/register/customer (Sign Up)
-const normalizedEmail = String(req.body.email || "").trim().toLowerCase();
-const existingUser = await users.findOne({ email: normalizedEmail }).lean();
-if (existingUser) {
-  return res.status(409).json({ error: "Email already registered" });
-}
-const createdUser = (
-  await users.create({
-    ...req.body,
-    email: normalizedEmail,
-    passwordHash: await hashPassword(req.body.password),
-    role: "customer",
-  })
-).toJSON();
-
-// 4. POST /api/auth/login (Sign In)
-const loginEmail = String(req.body.email || "").trim().toLowerCase();
-const foundUser = await users.findOne({ email: loginEmail }).lean();
-if (!foundUser || !(await verifyPassword(req.body.password, foundUser.passwordHash))) {
-  return res.status(401).json({ error: "Invalid email or password" });
-}
 app.set('trust proxy', 1);
 
 app.use(
@@ -2438,7 +2397,7 @@ async function startServer() {
       }
     });
   }
-await connectDB();
+
   app.listen(port, '0.0.0.0', () => {
     console.log(`autoNexus server listening on http://0.0.0.0:${port}`);
   });
